@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VetKlinik</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-vet shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🐾 VetKlinik</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Hizmetler">Hizmetler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Veterinerler">Veterinerler</a></li>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Olustur">Randevu Al</a></li>
+                        }
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="VeterinerPanel" asp-action="Index">Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="VeterinerPanel" asp-action="Hastalar">Hastalar</a></li>
+                        }
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Yönetim</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Panel</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Randevular">Randevular</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Hayvanlar">Evcil Hayvanlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Duzenle">Klinik Bilgileri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Rapor">Ciro Raporu</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Profil" asp-action="Index">👤 @User.Identity.Name</a></li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Cikis" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Giris">Giriş</a></li>
+                            <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-2 mt-1" asp-controller="Account" asp-action="Kayit">Üye Ol</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="container py-4 flex-grow-1">
+        <partial name="_Mesajlar" />
+        @RenderBody()
+    </main>
+    <footer class="border-top py-3 text-muted small">
+        <div class="container">&copy; 2026 VetKlinik — Web Programlama Proje Ödevi</div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

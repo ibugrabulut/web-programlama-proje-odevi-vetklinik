@@ -1,0 +1,60 @@
+@model List<Randevu>
+@{
+    // ViewData["Islem"]: "admin" → onay/red/tamamla/sil, "veteriner" → veteriner paneli işlemleri, null → yalnızca listeleme
+    var islem = ViewData["Islem"] as string;
+    var donus = ViewData["Donus"] as string;
+}
+<div class="table-responsive">
+<table class="table table-hover bg-white shadow-sm align-middle">
+    <thead class="table-light"><tr><th>Tarih</th><th>Evcil Hayvan</th><th>Sahibi</th><th>Hizmet</th><th>Veteriner</th><th>Ücret</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td class="text-nowrap">@Bicim.TarihSaat(r.Baslangic)<div class="small text-muted">@r.SureDakika dk</div></td>
+            <td>@r.EvcilHayvan?.Ad <span class="small text-muted">(@r.EvcilHayvan?.Tur)</span></td>
+            <td class="small">@r.EvcilHayvan?.Sahip?.AdSoyad</td>
+            <td>@r.Hizmet?.Ad</td>
+            <td class="small">@r.Veteriner?.AdSoyad</td>
+            <td class="text-nowrap">@Bicim.Para(r.Ucret)</td>
+            <td><partial name="_DurumRozet" model="r.Durum" /></td>
+            <td class="text-end text-nowrap">
+                @if (islem == "admin")
+                {
+                    <form asp-controller="Admin" asp-action="DurumDegistir" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="donus" value="@donus" />
+                        @if (r.Durum == RandevuDurum.Bekliyor)
+                        {
+                            <button name="durum" value="Onaylandi" class="btn btn-sm btn-success">Onayla</button>
+                            <button name="durum" value="Reddedildi" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        }
+                        @if (r.Durum == RandevuDurum.Onaylandi)
+                        {
+                            <button name="durum" value="Tamamlandi" class="btn btn-sm btn-outline-success">Tamamlandı</button>
+                        }
+                    </form>
+                    @if (donus != "panel")
+                    {
+                        <form asp-controller="Admin" asp-action="RandevuSil" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Randevu silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-secondary">Sil</button>
+                        </form>
+                    }
+                }
+                else if (islem == "veteriner")
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="VeterinerPanel" asp-action="Detay" asp-route-id="@r.Id">Detay</a>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id">Detay</a>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="8" class="text-center text-muted py-4">Randevu yok.</td></tr>
+    }
+    </tbody>
+</table>
+</div>
