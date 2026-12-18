@@ -1,0 +1,15 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    ViewData["Islem"] = "veteriner";
+    var secili = ViewBag.Durum as RandevuDurum?;
+}
+<h1 class="h3 mb-3">Randevularım</h1>
+<div class="btn-group mb-3">
+    <a class="btn btn-outline-secondary @(secili == null ? "active" : "")" asp-action="Index">Tümü</a>
+    @foreach (var d in Enum.GetValues<RandevuDurum>())
+    {
+        <a class="btn btn-outline-secondary @(secili == d ? "active" : "")" asp-action="Index" asp-route-durum="@d">@Bicim.Durum(d)</a>
+    }
+</div>
+<partial name="_RandevuTablosu" model="Model" view-data="ViewData" />

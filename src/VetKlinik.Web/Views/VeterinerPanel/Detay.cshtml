@@ -1,0 +1,43 @@
+@model Randevu
+@{ ViewData["Title"] = "Randevu"; }
+<h1 class="h3 mb-3">Randevu #@Model.Id <partial name="_DurumRozet" model="Model.Durum" /></h1>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Hasta:</strong> <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> (@Model.EvcilHayvan?.Tur, @Model.EvcilHayvan?.Irk, @Bicim.Kilo(Model.EvcilHayvan?.Kilo ?? 0))</li>
+                <li class="list-group-item"><strong>Sahibi:</strong> @Model.EvcilHayvan?.Sahip?.AdSoyad · @Model.EvcilHayvan?.Sahip?.PhoneNumber</li>
+                <li class="list-group-item"><strong>Hizmet:</strong> @Model.Hizmet?.Ad (@Model.SureDakika dk, @Bicim.Para(Model.Ucret))</li>
+                <li class="list-group-item"><strong>Tarih:</strong> @Bicim.TarihSaat(Model.Baslangic) - @Model.Bitis.ToString("HH:mm")</li>
+            </ul>
+            <div class="card-body">
+                <form asp-action="DurumDegistir" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                    @if (Model.Durum == RandevuDurum.Bekliyor)
+                    {
+                        <button name="durum" value="Onaylandi" class="btn btn-success">Onayla</button>
+                        <button name="durum" value="Reddedildi" class="btn btn-outline-danger">Reddet</button>
+                    }
+                    @if (Model.Durum == RandevuDurum.Onaylandi)
+                    {
+                        <button name="durum" value="Tamamlandi" class="btn btn-primary">Muayene Tamamlandı</button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Muayene Notu</h2>
+        @if (Model.Durum == RandevuDurum.Tamamlandi)
+        {
+            <form asp-action="Not" asp-route-id="@Model.Id" method="post">
+                <textarea name="muayeneNotu" class="form-control mb-2" rows="6" required maxlength="2000" placeholder="Bulgular, tanı, tedavi...">@Model.MuayeneNotu</textarea>
+                <button class="btn btn-primary">Notu Kaydet</button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted">Muayene notu, randevu tamamlandıktan sonra girilebilir.</p>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">← Randevularım</a>

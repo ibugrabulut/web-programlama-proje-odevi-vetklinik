@@ -1,0 +1,25 @@
+@model Randevu
+@{ ViewData["Title"] = "Randevu Detayı"; }
+<h1 class="h3 mb-3">Randevu Detayı <partial name="_DurumRozet" model="Model.Durum" /></h1>
+<div class="card shadow-sm col-lg-7">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item"><strong>Evcil hayvan:</strong> <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a></li>
+        <li class="list-group-item"><strong>Hizmet:</strong> @Model.Hizmet?.Ad</li>
+        <li class="list-group-item"><strong>Veteriner:</strong> @Model.Veteriner?.AdSoyad</li>
+        <li class="list-group-item"><strong>Tarih / saat:</strong> @Bicim.TarihSaat(Model.Baslangic) - @Model.Bitis.ToString("HH:mm") (@Model.SureDakika dk)</li>
+        <li class="list-group-item"><strong>Ücret:</strong> @Bicim.Para(Model.Ucret)</li>
+        @if (!string.IsNullOrEmpty(Model.MuayeneNotu))
+        {
+            <li class="list-group-item"><strong>Muayene notu:</strong> @Model.MuayeneNotu</li>
+        }
+    </ul>
+    @if (Model.Durum is RandevuDurum.Bekliyor or RandevuDurum.Onaylandi)
+    {
+        <div class="card-body">
+            <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?')">
+                <button class="btn btn-outline-danger">Randevuyu İptal Et</button>
+            </form>
+        </div>
+    }
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">← Randevularım</a>

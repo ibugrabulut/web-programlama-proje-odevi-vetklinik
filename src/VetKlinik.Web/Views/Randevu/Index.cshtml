@@ -1,0 +1,7 @@
+@model List<Randevu>
+@{ ViewData["Title"] = "Randevularım"; }
+<div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">Randevularım</h1>
+    <a class="btn btn-success" asp-action="Olustur">+ Randevu Al</a>
+</div>
+<partial name="_RandevuTablosu" model="Model" />
