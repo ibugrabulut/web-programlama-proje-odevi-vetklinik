@@ -1,0 +1,5 @@
+@model Veteriner
+@{ ViewData["Title"] = "Veteriner Sil"; }
+<h1 class="h3">Veteriner Sil</h1>
+<div class="alert alert-warning"><strong>@Model.AdSoyad</strong> (@Model.Uzmanlik) kaydını silmek istediğinize emin misiniz? Müsaitlik saatleri de silinir.</div>
+<form method="post"><button class="btn btn-danger">Evet, sil</button> <a asp-action="Index" class="btn btn-link">Vazgeç</a></form>

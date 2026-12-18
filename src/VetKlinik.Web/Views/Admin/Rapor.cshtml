@@ -1,0 +1,19 @@
+@model List<VetKlinik.Web.Services.HizmetCiro>
+@{ ViewData["Title"] = "Ciro Raporu"; }
+<h1 class="h3 mb-3">Hizmet Türüne Göre Randevu ve Ciro Raporu</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><label class="form-label small mb-0">Başlangıç</label><input type="date" name="baslangic" value="@(((DateOnly?)ViewBag.Baslangic)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-auto"><label class="form-label small mb-0">Bitiş</label><input type="date" name="bitis" value="@(((DateOnly?)ViewBag.Bitis)?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-outline-primary">Uygula</button></div>
+</form>
+<p class="small text-muted">Yalnızca onaylanan ve tamamlanan randevular sayılır. Aynı veriye REST API'den de ulaşılabilir: <code>GET /api/raporlar/hizmet-ciro</code></p>
+<table class="table bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Hizmet</th><th class="text-end">Randevu Sayısı</th><th class="text-end">Ciro</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td>@s.Hizmet</td><td class="text-end">@s.RandevuSayisi</td><td class="text-end">@Bicim.Para(s.Ciro)</td></tr>
+    }
+    </tbody>
+    <tfoot class="fw-bold"><tr><td>Toplam</td><td class="text-end">@Model.Sum(x => x.RandevuSayisi)</td><td class="text-end">@Bicim.Para(Model.Sum(x => x.Ciro))</td></tr></tfoot>
+</table>

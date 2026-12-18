@@ -1,0 +1,32 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Admin Paneli";
+    ViewData["Islem"] = "admin";
+    ViewData["Donus"] = "panel";
+}
+<h1 class="h3 mb-3">Admin Paneli</h1>
+<div class="row g-3 mb-4">
+    @foreach (var (ad, sayi, ikon, ctrl, act) in new[] {
+        ("Hizmet", (int)ViewBag.HizmetSayisi, "💉", "Hizmet", "Index"),
+        ("Veteriner", (int)ViewBag.VeterinerSayisi, "🩺", "Veteriner", "Index"),
+        ("Evcil Hayvan", (int)ViewBag.HayvanSayisi, "🐾", "Admin", "Hayvanlar"),
+        ("Üye", (int)ViewBag.UyeSayisi, "👤", "Admin", "Randevular") })
+    {
+        <div class="col-6 col-lg-3">
+            <a class="card text-decoration-none shadow-sm h-100" asp-controller="@ctrl" asp-action="@act">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="kart-ikon">@ikon</span>
+                    <div><div class="fs-3 fw-bold">@sayi</div><div class="text-muted small">@ad</div></div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+<div class="d-flex justify-content-between align-items-center">
+    <h2 class="h5">Onay Bekleyen Randevular (@Model.Count)</h2>
+    <div>
+        <a class="btn btn-sm btn-outline-primary" asp-action="Randevular">Tüm randevular</a>
+        <a class="btn btn-sm btn-outline-success" asp-action="Rapor">Ciro raporu</a>
+    </div>
+</div>
+<partial name="_RandevuTablosu" model="Model" view-data="ViewData" />

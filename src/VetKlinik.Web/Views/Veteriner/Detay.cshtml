@@ -1,0 +1,40 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var yeni = (Musaitlik)ViewBag.YeniMusaitlik;
+    var gunler = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+<h1 class="h3">@Model.AdSoyad <span class="badge text-bg-info fs-6">@Model.Uzmanlik</span></h1>
+<p class="text-muted">Hizmetler: @string.Join(", ", Model.Hizmetler.Select(h => h.Hizmet!.Ad)) · Hesap: @(Model.User?.Email ?? "yok")</p>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Müsaitlik Saatleri</h2>
+        <table class="table table-sm bg-white shadow-sm">
+            <thead class="table-light"><tr><th>Gün</th><th>Saat</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var m in Model.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.Baslangic))
+            {
+                <tr>
+                    <td>@Bicim.Gun(m.Gun)</td>
+                    <td>@Bicim.Saat(m.Baslangic) - @Bicim.Saat(m.Bitis)</td>
+                    <td class="text-end"><form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post"><button class="btn btn-sm btn-outline-danger">Sil</button></form></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">Müsaitlik Ekle</h2>
+        <form asp-action="MusaitlikEkle" method="post" class="card card-body shadow-sm">
+            <input type="hidden" name="VeterinerId" value="@Model.Id" />
+            <div class="mb-2"><label class="form-label">Gün</label>
+                <select name="Gun" class="form-select">@foreach (var g in gunler) { <option value="@((int)g)">@Bicim.Gun(g)</option> }</select></div>
+            <div class="row">
+                <div class="col"><label class="form-label">Başlangıç</label><input name="Baslangic" type="time" value="@Bicim.Saat(yeni.Baslangic)" class="form-control" required /></div>
+                <div class="col"><label class="form-label">Bitiş</label><input name="Bitis" type="time" value="@Bicim.Saat(yeni.Bitis)" class="form-control" required /></div>
+            </div>
+            <button class="btn btn-success mt-3">Ekle</button>
+        </form>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link mt-3">← Veterinerler</a>

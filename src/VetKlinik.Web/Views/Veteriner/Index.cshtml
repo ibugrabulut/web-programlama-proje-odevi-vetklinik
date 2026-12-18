@@ -1,0 +1,28 @@
+@model List<Veteriner>
+@{ ViewData["Title"] = "Veteriner Yönetimi"; }
+<div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">Veterinerler</h1>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2"><input name="uzmanlik" class="form-control" placeholder="Uzmanlık" value="@Context.Request.Query["uzmanlik"]" /><button class="btn btn-outline-secondary">Filtrele</button></form>
+        <a class="btn btn-success" asp-action="Olustur">+ Yeni Veteriner</a>
+    </div>
+</div>
+<table class="table table-hover bg-white shadow-sm align-middle">
+    <thead class="table-light"><tr><th>Ad Soyad</th><th>Uzmanlık</th><th>Hizmetler</th><th>Hesap</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model)
+    {
+        <tr>
+            <td>@v.AdSoyad</td>
+            <td>@v.Uzmanlik</td>
+            <td class="small">@string.Join(", ", v.Hizmetler.Select(h => h.Hizmet!.Ad))</td>
+            <td class="small">@(v.User?.Email ?? "-")</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Detay" asp-route-id="@v.Id">Detay / Müsaitlik</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@v.Id">Düzenle</a>
+                <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@v.Id">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,43 @@
+@model VeterinerFormViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Yeni Veteriner" : "Veteriner Düzenle"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body shadow-sm col-lg-7">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="AdSoyad" class="form-label"></label><input asp-for="AdSoyad" class="form-control" /><span asp-validation-for="AdSoyad"></span></div>
+    <div class="row">
+        <div class="col mb-3"><label asp-for="Uzmanlik" class="form-label"></label><input asp-for="Uzmanlik" class="form-control" list="uzmanliklar" /><span asp-validation-for="Uzmanlik"></span>
+            <datalist id="uzmanliklar"><option>Küçük Hayvan</option><option>Egzotik Hayvan</option><option>Cerrahi</option><option>Dermatoloji</option><option>Diş</option></datalist>
+        </div>
+        <div class="col mb-3"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /><span asp-validation-for="Telefon"></span></div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Verdiği Hizmetler</label>
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var h in Model.TumHizmetler)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="HizmetIdler" value="@h.Id" id="h@(h.Id)" @(Model.HizmetIdler.Contains(h.Id) ? "checked" : "") />
+                    <label class="form-check-label" for="h@(h.Id)">@h.Ad</label>
+                </div>
+            }
+        </div>
+    </div>
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6 w-auto px-2">Giriş hesabı @(Model.HesabiVar ? "" : "(isteğe bağlı)")</legend>
+        @if (Model.HesabiVar)
+        {
+            <p class="mb-0">Hesap: <strong>@Model.Email</strong></p>
+            <input type="hidden" asp-for="Email" />
+        }
+        else
+        {
+            <div class="row">
+                <div class="col"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email"></span></div>
+                <div class="col"><label asp-for="Sifre" class="form-label"></label><input asp-for="Sifre" class="form-control" /><span asp-validation-for="Sifre"></span></div>
+            </div>
+        }
+    </fieldset>
+    <div><button class="btn btn-primary">Kaydet</button> <a asp-action="Index" class="btn btn-link">Vazgeç</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

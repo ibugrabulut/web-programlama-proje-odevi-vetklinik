@@ -1,0 +1,31 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Tüm Randevular";
+    ViewData["Islem"] = "admin";
+    var vetler = (List<Veteriner>)ViewBag.Veterinerler;
+    var seciliDurum = ViewBag.Durum as RandevuDurum?;
+    var seciliVet = ViewBag.VeterinerId as int?;
+}
+<h1 class="h3 mb-3">Tüm Randevular</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurum>())
+            {
+                <option value="@d" selected="@(seciliDurum == d)">@Bicim.Durum(d)</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="veterinerId" class="form-select">
+            <option value="">Tüm veterinerler</option>
+            @foreach (var v in vetler)
+            {
+                <option value="@v.Id" selected="@(seciliVet == v.Id)">@v.AdSoyad</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Filtrele</button></div>
+</form>
+<partial name="_RandevuTablosu" model="Model" view-data="ViewData" />

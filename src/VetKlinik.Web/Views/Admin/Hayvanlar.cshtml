@@ -1,0 +1,16 @@
+@model List<EvcilHayvan>
+@{ ViewData["Title"] = "Evcil Hayvanlar"; }
+<h1 class="h3 mb-3">Tüm Evcil Hayvanlar</h1>
+<table class="table table-hover bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Ad</th><th>Tür / Irk</th><th>Doğum</th><th>Kilo</th><th>Sahibi</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        <tr>
+            <td>@h.Ad</td><td>@h.Tur / @h.Irk</td><td>@Bicim.Tarih(h.DogumTarihi)</td><td>@Bicim.Kilo(h.Kilo)</td>
+            <td>@h.Sahip?.AdSoyad <span class="small text-muted">@h.Sahip?.Email</span></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id">Detay / Aşılar</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
