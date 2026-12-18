@@ -1,0 +1,30 @@
+@model List<Veteriner>
+@{ ViewData["Title"] = "Veterinerler"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veteriner Hekimlerimiz</h1>
+    <form method="get" class="d-flex gap-2">
+        <input name="uzmanlik" class="form-control" placeholder="Uzmanlığa göre ara" value="@Context.Request.Query["uzmanlik"]" />
+        <button class="btn btn-outline-primary">Ara</button>
+    </form>
+</div>
+<div class="row g-3">
+    @foreach (var v in Model)
+    {
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">@v.AdSoyad</h2>
+                    <p class="mb-2"><span class="badge text-bg-info">@v.Uzmanlik</span></p>
+                    <p class="small mb-2"><strong>Hizmetler:</strong> @string.Join(", ", v.Hizmetler.Select(h => h.Hizmet!.Ad))</p>
+                    <p class="small mb-0"><strong>Çalışma:</strong>
+                        @string.Join(", ", v.Musaitlikler.OrderBy(m => ((int)m.Gun + 6) % 7).Select(m => $"{Bicim.Gun(m.Gun)} {Bicim.Saat(m.Baslangic)}-{Bicim.Saat(m.Bitis)}"))
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Sonuç bulunamadı.</p>
+    }
+</div>

@@ -1,0 +1,12 @@
+@model List<Hizmet>
+@{ ViewData["Title"] = "Hizmetler"; }
+<h1 class="h3 mb-3">Hizmetler</h1>
+<table class="table table-hover bg-white shadow-sm">
+    <thead class="table-light"><tr><th>Hizmet</th><th>Açıklama</th><th>Süre</th><th class="text-end">Ücret</th></tr></thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr><td>@h.Ad</td><td>@h.Aciklama</td><td>@h.SureDakika dk</td><td class="text-end">@Bicim.Para(h.Ucret)</td></tr>
+        }
+    </tbody>
+</table>

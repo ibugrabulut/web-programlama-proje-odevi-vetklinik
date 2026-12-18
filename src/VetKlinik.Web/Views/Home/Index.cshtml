@@ -1,0 +1,39 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
+}
+<section class="hero p-5 mb-4">
+    <h1 class="display-6 fw-bold">@(klinik?.Ad ?? "VetKlinik")</h1>
+    <p class="lead mb-1">Evcil dostlarınız için randevu, aşı takibi ve muayene geçmişi tek yerde.</p>
+    @if (klinik != null)
+    {
+        <p class="text-muted mb-3">📍 @klinik.Adres · ☎ @klinik.Telefon · 🕘 @Bicim.Saat(klinik.AcilisSaati) - @Bicim.Saat(klinik.KapanisSaati)</p>
+    }
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a class="btn btn-success btn-lg" asp-controller="Randevu" asp-action="Olustur">Randevu Al</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-success btn-lg" asp-controller="Account" asp-action="Kayit">Hemen Üye Ol</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Giris">Giriş Yap</a>
+    }
+</section>
+
+<h2 class="h4 mb-3">Hizmetlerimiz</h2>
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h5">@h.Ad</h3>
+                    <p class="text-muted small mb-2">@h.Aciklama</p>
+                    <span class="badge text-bg-light border">⏱ @h.SureDakika dk</span>
+                    <span class="badge text-bg-success">@Bicim.Para(h.Ucret)</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>

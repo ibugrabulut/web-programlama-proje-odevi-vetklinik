@@ -1,0 +1,16 @@
+@{
+    int kod = ViewBag.Kod;
+    ViewData["Title"] = kod == 404 ? "Bulunamadı" : "Hata";
+}
+<div class="text-center py-5">
+    <h1 class="display-4">@kod</h1>
+    @if (kod == 404)
+    {
+        <p class="lead">Aradığınız kayıt bulunamadı veya bu kayda erişim yetkiniz yok.</p>
+    }
+    else
+    {
+        <p class="lead">İstek işlenemedi.</p>
+    }
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div>
