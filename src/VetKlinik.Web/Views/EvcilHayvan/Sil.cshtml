@@ -1,0 +1,5 @@
+@model EvcilHayvan
+@{ ViewData["Title"] = "Evcil Hayvan Sil"; }
+<h1 class="h3">Evcil Hayvan Sil</h1>
+<div class="alert alert-warning"><strong>@Model.Ad</strong> (@Model.Tur, @Model.Irk) silinsin mi? Aşı kayıtları ve bekleyen randevuları da silinir. Onaylanmış veya tamamlanmış randevusu olan hayvan silinemez.</div>
+<form method="post"><button class="btn btn-danger">Evet, sil</button> <a asp-action="Index" class="btn btn-link">Vazgeç</a></form>

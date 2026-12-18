@@ -1,0 +1,37 @@
+@model List<EvcilHayvan>
+@{ ViewData["Title"] = "Hayvanlarım"; }
+<div class="d-flex justify-content-between mb-3">
+    <h1 class="h3">Hayvanlarım</h1>
+    <a class="btn btn-success" asp-action="Olustur">+ Evcil Hayvan Ekle</a>
+</div>
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                @if (h.FotografYolu != null)
+                {
+                    <img src="@h.FotografYolu" class="card-img-top hayvan-foto" alt="@h.Ad" />
+                }
+                else
+                {
+                    <div class="hayvan-foto bg-light d-flex align-items-center justify-content-center display-3">🐾</div>
+                }
+                <div class="card-body">
+                    <h2 class="h5">@h.Ad</h2>
+                    <p class="mb-1 small">@h.Tur · @h.Irk · @Bicim.Kilo(h.Kilo)</p>
+                    <p class="mb-0 small text-muted">Doğum: @Bicim.Tarih(h.DogumTarihi)</p>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a class="btn btn-sm btn-primary" asp-action="Detay" asp-route-id="@h.Id">Detay / Aşılar</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Duzenle" asp-route-id="@h.Id">Düzenle</a>
+                    <a class="btn btn-sm btn-outline-danger ms-auto" asp-action="Sil" asp-route-id="@h.Id">Sil</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Henüz evcil hayvan eklemediniz.</p>
+    }
+</div>

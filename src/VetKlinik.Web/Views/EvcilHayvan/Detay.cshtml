@@ -1,0 +1,77 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var takvim = (VetKlinik.Web.Services.AsiTakvimi)ViewBag.Takvim;
+    var randevular = (List<Randevu>)ViewBag.Randevular;
+    var sahibi = User.Id() == Model.SahipId;
+}
+<div class="d-flex align-items-center gap-3 mb-3">
+    @if (Model.FotografYolu != null) { <img src="@Model.FotografYolu" class="rounded-circle" style="width:72px;height:72px;object-fit:cover" alt="@Model.Ad" /> }
+    <div>
+        <h1 class="h3 mb-0">@Model.Ad</h1>
+        <div class="text-muted">@Model.Tur · @Model.Irk · @Bicim.Kilo(Model.Kilo) · Doğum: @Bicim.Tarih(Model.DogumTarihi) · Sahibi: @Model.Sahip?.AdSoyad</div>
+    </div>
+    @if (sahibi)
+    {
+        <div class="ms-auto">
+            <a class="btn btn-success" asp-controller="Randevu" asp-action="Olustur" asp-route-hayvanId="@Model.Id">Randevu Al</a>
+            <a class="btn btn-outline-secondary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5">💉 Aşı Takvimi</h2>
+            <a class="btn btn-sm btn-success" asp-controller="Asi" asp-action="Ekle" asp-route-hayvanId="@Model.Id">+ Aşı Ekle</a>
+        </div>
+        @if (takvim.Yaklasan.Any())
+        {
+            <div class="alert alert-info py-2 small mb-2">
+                <strong>Yaklaşan:</strong> @string.Join(", ", takvim.Yaklasan.Select(a => $"{a.AsiAdi} ({Bicim.Tarih(a.SonrakiDozTarihi)})"))
+            </div>
+        }
+        @if (takvim.Geciken.Any())
+        {
+            <div class="alert alert-danger py-2 small mb-2">
+                <strong>Tarihi geçen doz:</strong> @string.Join(", ", takvim.Geciken.Select(a => $"{a.AsiAdi} ({Bicim.Tarih(a.SonrakiDozTarihi)})"))
+            </div>
+        }
+        <table class="table table-sm bg-white shadow-sm">
+            <thead class="table-light"><tr><th>Aşı</th><th>Yapıldığı</th><th>Sonraki Doz</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in takvim.Gecmis)
+            {
+                <tr>
+                    <td>@a.AsiAdi</td><td>@Bicim.Tarih(a.YapildigiTarih)</td><td>@Bicim.Tarih(a.SonrakiDozTarihi)</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-link p-0 me-2" asp-controller="Asi" asp-action="Duzenle" asp-route-id="@a.Id">Düzenle</a>
+                        <form asp-controller="Asi" asp-action="Sil" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Aşı kaydı silinsin mi?')"><button class="btn btn-sm btn-link text-danger p-0">Sil</button></form>
+                    </td>
+                </tr>
+            }
+            @if (!takvim.Gecmis.Any()) { <tr><td colspan="4" class="text-muted">Aşı kaydı yok.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">🩺 Randevu ve Muayene Geçmişi</h2>
+        <ul class="list-group shadow-sm">
+            @foreach (var r in randevular)
+            {
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>@Bicim.TarihSaat(r.Baslangic)</strong> · @r.Hizmet?.Ad · @r.Veteriner?.AdSoyad</span>
+                        <partial name="_DurumRozet" model="r.Durum" />
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                    {
+                        <div class="small mt-1 text-muted">📝 @r.MuayeneNotu</div>
+                    }
+                </li>
+            }
+            @if (!randevular.Any()) { <li class="list-group-item text-muted">Randevu yok.</li> }
+        </ul>
+    </div>
+</div>
