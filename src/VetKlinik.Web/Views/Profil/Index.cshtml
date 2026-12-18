@@ -1,0 +1,72 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Profilim";
+    var anahtar = ViewBag.Anahtar as McpAnahtar;
+    var yeni = ViewBag.YeniAnahtar as string;
+    var url = (string)ViewBag.McpUrl;
+    var gosterilen = yeni ?? "vk_ANAHTARINIZ";
+}
+<h1 class="h3 mb-3">Profilim</h1>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">@Model.AdSoyad</h2>
+                <p class="mb-1">@Model.Email</p>
+                <p class="mb-0 small text-muted">Rol: @string.Join(", ", (IList<string>)ViewBag.Roller)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">🤖 Yapay Zekâ Asistanı (MCP) Erişimi</h2>
+                <p class="small">Claude Desktop veya VS Code gibi bir asistana bu anahtarı verdiğinizde asistan, yalnızca <strong>sizin</strong> verilerinizle
+                    <code>hayvanlarim</code>, <code>uygun_saatler</code>, <code>asi_takvimi</code> ve <code>randevu_olustur</code> araçlarını kullanabilir.
+                    Örnek soru: <em>“Pamuk'un bir sonraki aşısı ne zaman?”</em></p>
+                @if (yeni != null)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Yeni anahtarınız (yalnızca şimdi gösterilir, kopyalayın):</strong>
+                        <div class="input-group mt-2"><input id="anahtar" class="form-control font-monospace" readonly value="@yeni" />
+                            <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('anahtar').value)">Kopyala</button></div>
+                    </div>
+                }
+                else if (anahtar != null)
+                {
+                    <p class="small text-success">Aktif bir anahtarınız var (oluşturma: @Bicim.TarihSaat(anahtar.Olusturma)).</p>
+                }
+                <div class="d-flex gap-2 mb-3">
+                    <form asp-action="AnahtarUret" method="post"><button class="btn btn-primary">@(anahtar == null ? "Anahtar Oluştur" : "Yeni Anahtar Oluştur")</button></form>
+                    @if (anahtar != null)
+                    {
+                        <form asp-action="AnahtarSil" method="post"><button class="btn btn-outline-danger">Anahtarı İptal Et</button></form>
+                    }
+                </div>
+                <h3 class="h6">VS Code (<code>.vscode/mcp.json</code>)</h3>
+<pre class="bg-light p-2 small border rounded">{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@url",
+      "headers": { "Authorization": "Bearer @gosterilen" }
+    }
+  }
+}</pre>
+                <h3 class="h6">Claude Desktop (<code>claude_desktop_config.json</code>)</h3>
+<pre class="bg-light p-2 small border rounded">{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": ["mcp-remote", "@url", "--allow-http",
+               "--header", "Authorization:Bearer @gosterilen"]
+    }
+  }
+}</pre>
+                <h3 class="h6">MCP Inspector</h3>
+                <p class="small mb-0"><code>npx @@modelcontextprotocol/inspector</code> → Transport: <em>Streamable HTTP</em>, URL: <code>@url</code>,
+                    Authentication → Header <code>Authorization</code> = <code>Bearer @gosterilen</code></p>
+            </div>
+        </div>
+    </div>
+</div>
